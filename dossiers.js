@@ -1,28 +1,18 @@
-/* Estuary — publication dossiers.
-   One entry per .fig, in DOM order. Each dossier is a headline
-   stat + one plain-language sentence, drawn from the paper's
-   actual abstract; keep them accurate when editing. */
+/* BibTeX for each paper, one entry per .paper in DOM order (the bibtex buttons use data-i = DOM index).
+   The stat and note shown on the page live only in index.html. */
 
 const DOSSIERS = [
     {
-        // Fig. 1 — Memory, Roughness, and Information Persistence
-        stat: "d̂ = 0.44",
-        statLabel: "long-memory estimate, 115 S&P 500 stocks",
-        note: "Volatility remembers. Persistence itself carries forecasting information — and it matters most exactly when markets are under stress.",
-        url: "https://arxiv.org/abs/2605.24285",
-        bibtex: `@article{deep2026memory,
-  title={Memory, Roughness, and Information Persistence in Financial Markets: A Structural Approach to Volatility Forecasting},
-  author={Deep, Akash and Appiah, Nicholas and Rachev, Svetlozar T.},
-  journal={arXiv preprint arXiv:2605.24285},
+        // P1 — Amortized inference where the bootstrap fails
+        bibtex: `@article{deep2026amortized,
+  title={Amortized Inference for Sampling Distributions Where the Bootstrap Fails},
+  author={Deep, Akash},
+  journal={arXiv preprint arXiv:2607.16666},
   year={2026}
 }`
     },
     {
-        // Fig. 2 — Local Gaussian Correlation in the Tails
-        stat: "n⁻¹ᐟ⁶",
-        statLabel: "first location-optimal bandwidth for tail dependence",
-        note: "In the far tails the data simply run out — no bandwidth, however optimal, can recover information the data do not contain.",
-        url: "https://arxiv.org/abs/2607.03888",
+        // P2 — Local Gaussian correlation in the tails
         bibtex: `@article{deep2026local,
   title={Local Gaussian Correlation in the Tails: A Scarcity Diagnostic, an Optimal Local Bandwidth, and the Limits of Adaptivity},
   author={Deep, Akash and Deep, Gagan},
@@ -31,27 +21,7 @@ const DOSSIERS = [
 }`
     },
     {
-        // Fig. 3 — Google Trends–Augmented XGBoost (JBEF)
-        stat: "0.796",
-        statLabel: "ROC AUC, one-month-ahead VIX ≥ 30 warning",
-        note: "Collective search anxiety predicts volatility spikes — ranking first against eight classical benchmarks, GARCH included.",
-        url: "https://doi.org/10.1016/j.jbef.2026.101159",
-        bibtex: `@article{deep2026googletrends,
-  title={Google Trends--Augmented XGBoost for market volatility prediction: A machine learning early warning system},
-  author={Deep, Gagan and Deep, Akash and Rachev, Svetlozar T. and Fabozzi, Frank J.},
-  journal={Journal of Behavioral and Experimental Finance},
-  volume={49},
-  pages={101159},
-  year={2026},
-  publisher={Elsevier}
-}`
-    },
-    {
-        // Fig. 4 — Probability Weighting Meets Heavy Tails
-        stat: "88.4%",
-        statLabel: "of 86 assets fit better than Gaussian",
-        note: "Investors distort probabilities and returns have heavy tails — model both at once, or understate 99% Value-at-Risk six-fold.",
-        url: "https://arxiv.org/abs/2511.16563",
+        // P3 — Probability weighting meets heavy tails
         bibtex: `@article{deep2025probability,
   title={Probability Weighting Meets Heavy Tails: An Econometric Framework for Behavioral Asset Pricing},
   author={Deep, Akash and Rachev, Svetlozar T. and Fabozzi, Frank J.},
@@ -60,24 +30,42 @@ const DOSSIERS = [
 }`
     },
     {
-        // Fig. 5 — Binary Tree Option Pricing
-        stat: "13.79%",
-        statLabel: "deviation from Black–Scholes fair value",
-        note: "Market frictions are large enough to move option prices. A Random Forest inside the binomial tree prices them in — no-arbitrage intact.",
-        url: "https://arxiv.org/abs/2507.16701",
-        bibtex: `@article{deep2025binarytree,
-  title={Binary Tree Option Pricing Under Market Microstructure Effects: A Random Forest Approach},
-  author={Deep, Akash and Monico, Chris and Lindquist, W. Brent and Rachev, Svetlozar T. and Fabozzi, Frank J.},
-  journal={arXiv preprint arXiv:2507.16701},
-  year={2025}
+        // P4 — Probability-weighting functions for NTS laws (under review)
+        bibtex: `@unpublished{deep2026pwfnts,
+  title={Probability-Weighting Functions for Normal Tempered-Stable Laws: Orthogonal Channels and Information-Theoretic Indices},
+  author={Deep, Akash and Divelgama, Bhathiya and Trindade, A. Alexandre and Lindquist, W. Brent and Rachev, Svetlozar T. and Fabozzi, Frank J.},
+  note={Working paper, under review},
+  year={2026}
 }`
     },
     {
-        // Fig. 6 — Risk-Adjusted Performance of Random Forest Models (JRFM)
-        stat: "0.961",
-        statLabel: "best Rachev ratio across 13 model configurations",
-        note: "At minute frequency, technical indicators manage risk — not returns. Every model trailed buy-and-hold, and the paper says so.",
-        url: "https://doi.org/10.3390/jrfm18030142",
+        // P5 — Does volatility persistence forecast volatility? (JRFM)
+        bibtex: `@article{deep2026persistence,
+  title={Does Volatility Persistence Forecast Volatility? Rolling Long Memory, Crisis Windows, and Implied Volatility},
+  author={Deep, Akash and Appiah, Nicholas and Rachev, Svetlozar T.},
+  journal={Journal of Risk and Financial Management},
+  volume={19},
+  number={12},
+  pages={993},
+  year={2026},
+  publisher={MDPI},
+  doi={10.3390/jrfm19120993}
+}`
+    },
+    {
+        // P6 — Interpretable hypothesis-driven trading (QFE, accepted)
+        bibtex: `@article{deep2026interpretable,
+  title={Interpretable Hypothesis-Driven Trading: A Walk-Forward Validation Framework for Microstructure-Inspired Daily Proxies},
+  author={Deep, Gagan and Deep, Akash and Lamptey, William},
+  journal={Quantitative Finance and Economics},
+  volume={10},
+  number={4},
+  year={2026},
+  note={Accepted, forthcoming. Preprint: arXiv:2512.12924}
+}`
+    },
+    {
+        // P7 — Random forests in high-frequency trading (JRFM)
         bibtex: `@article{deep2025riskadjusted,
   title={Risk-Adjusted Performance of Random Forest Models in High-Frequency Trading},
   author={Deep, Akash and Shirvani, Abootaleb and Monico, Chris and Rachev, Svetlozar and Fabozzi, Frank J.},
@@ -90,11 +78,46 @@ const DOSSIERS = [
 }`
     },
     {
-        // Fig. 7 — Advanced Financial Market Forecasting (QFE)
-        stat: "+18%",
-        statLabel: "risk-adjusted forecast improvement, SPY & majors",
-        note: "Monte Carlo scenarios and ML ensembles see different halves of the problem — fused, they give the fuller risk–reward picture.",
-        url: "https://www.aimspress.com/article/10.3934/QFE.2024011",
+        // P8 — Google Trends–augmented XGBoost (JBEF)
+        bibtex: `@article{deep2026googletrends,
+  title={Google Trends--Augmented XGBoost for market volatility prediction: A machine learning early warning system},
+  author={Deep, Gagan and Deep, Akash and Rachev, Svetlozar T. and Fabozzi, Frank J.},
+  journal={Journal of Behavioral and Experimental Finance},
+  volume={49},
+  pages={101159},
+  year={2026},
+  publisher={Elsevier}
+}`
+    },
+    {
+        // P9 — The critical transaction cost in market impact games
+        bibtex: `@article{deep2026critical,
+  title={The Critical Transaction Cost in Market Impact Games: A Proof for Convex Decay Kernels, and Counterexamples},
+  author={Deep, Akash and Rachev, Svetlozar T.},
+  journal={arXiv preprint arXiv:2612.01403},
+  year={2026}
+}`
+    },
+    {
+        // P10 — The memory of money (working paper)
+        bibtex: `@unpublished{deep2026memorymoney,
+  title={The Memory of Money: Track-Record Windows and Whether Crowding Cycles},
+  author={Deep, Akash},
+  note={Working paper. Replication package: doi:10.5281/zenodo.22077602},
+  year={2026}
+}`
+    },
+    {
+        // P11 — Binary tree option pricing with microstructure
+        bibtex: `@article{deep2025binarytree,
+  title={Binary Tree Option Pricing Under Market Microstructure Effects: A Random Forest Approach},
+  author={Deep, Akash and Monico, Chris and Lindquist, W. Brent and Rachev, Svetlozar T. and Fabozzi, Frank J.},
+  journal={arXiv preprint arXiv:2507.16701},
+  year={2025}
+}`
+    },
+    {
+        // P12 — Monte Carlo + ensemble forecasting (QFE)
         bibtex: `@article{deep2024advanced,
   title={Advanced financial market forecasting: integrating Monte Carlo simulations with ensemble Machine Learning models},
   author={Deep, Akash},
@@ -104,19 +127,6 @@ const DOSSIERS = [
   pages={286--314},
   year={2024},
   doi={10.3934/QFE.2024011}
-}`
-    },
-    {
-        // Fig. 8 — Interpretable Hypothesis-Driven Trading
-        stat: "−2.76%",
-        statLabel: "maximum drawdown, decade of out-of-sample tests",
-        note: "Honest enough to publish its own p = 0.34: microstructure signals only wake when volatility does — and that's the finding.",
-        url: "https://arxiv.org/abs/2512.12924",
-        bibtex: `@article{deep2025interpretable,
-  title={Interpretable Hypothesis-Driven Trading: A Rigorous Walk-Forward Validation Framework for Market Microstructure Signals},
-  author={Deep, Gagan and Deep, Akash and Lamptey, William},
-  journal={arXiv preprint arXiv:2512.12924},
-  year={2025}
 }`
     },
 ];
