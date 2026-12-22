@@ -138,11 +138,17 @@ body.docked #tape { z-index: 4; }
 .hero-copy::before {
     content: ""; position: absolute; z-index: -1;
     inset: 4rem -5rem 2rem -2rem;
-    background: var(--bg); opacity: 0.8;
+    background: var(--bg); opacity: 0.88;
     filter: blur(34px); border-radius: 30%;
 }
 
 .eyebrow { margin: 0 0 1.4rem; color: var(--muted); }
+.eyebrow .who {
+    color: var(--ink); font-family: var(--font-text);
+    font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em;
+    font-variation-settings: "opsz" 28, "wdth" 92;
+    margin-right: 0.15rem;
+}
 
 h1 {
     margin: 0;
@@ -282,7 +288,25 @@ p { margin: 0 0 1.2rem; }
 .pstat sup { font-size: 0.55em; }
 .pstat span { color: var(--muted); font-size: 0.95rem; }
 .pnote { margin: 0 0 0.6rem; color: var(--ink); }
-.pmeta { margin: 0; color: var(--muted); display: flex; gap: 1rem; align-items: baseline; flex-wrap: wrap; }
+.pmeta { margin: 0; color: var(--muted); display: flex; gap: 0.4rem 1rem; align-items: baseline; flex-wrap: wrap; }
+.pmeta a, .earlier a, .metrics a { color: var(--muted); text-decoration-color: var(--line); }
+.pmeta a:hover, .earlier a:hover, .metrics a:hover { color: var(--ink); text-decoration-color: var(--accent); }
+
+/* papers are grouped by the question they answer */
+.theme { margin: 3rem 0 0; padding-bottom: 0.8rem; color: var(--ink); }
+.sec-note + .theme { margin-top: 0; }
+
+/* books in preparation */
+.books { margin-top: 2.6rem; padding-top: 1.6rem; border-top: 1px solid var(--hair); }
+.book { padding: 1.1rem 0; }
+.book + .book { border-top: 1px solid var(--hair); }
+.book h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.12rem; font-weight: 500; line-height: 1.3; font-style: italic;
+    letter-spacing: -0.01em; font-variation-settings: "opsz" 24, "wdth" 94;
+}
+.book .wt { font-style: normal; color: var(--muted); font-weight: 400; }
+.bnote { margin: 0 0 0.5rem; }
 
 .bib {
     font: inherit; color: var(--muted);
@@ -306,6 +330,10 @@ p { margin: 0 0 1.2rem; }
 .entry p:last-child { margin: 0; }
 .toolkit { margin-top: 2.2rem; padding-top: 1.4rem; border-top: 1px solid var(--hair); }
 .toolkit p.mono { color: var(--muted); line-height: 1.8; margin: 0; }
+.code { list-style: none; padding: 0; margin: 0; color: var(--muted); }
+.code li { padding: 0.3rem 0; }
+.code a { color: var(--ink); text-decoration-color: var(--line); }
+.code a:hover { text-decoration-color: var(--accent); }
 
 /* record */
 .ledger { margin: 0 0 2rem; }

@@ -30,6 +30,8 @@ class Tape {
         this.schedule = [{ start: 0, name: 'calm' }];
         this.markers = [];
         this.shocks = [];
+        this.tags = {};                // overlay key → "P1"…, set by the page from DOM order
+        this.drawing = null;           // overlay currently drawing, so captions can prefix its tag
 
         this.scrollSteps = 0;
         this.clock = 0;
@@ -67,16 +69,21 @@ class Tape {
         return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
     }
 
+    // One regime per section and per paper (a paper's data-overlay key is also its regime name).
     static REGIMES = {
         calm:   { vol: 0.85, rough: 0.15, jump: 0,     size: 0 },
-        rough:  { vol: 1.05, rough: 1.0,  jump: 0,     size: 0 },
+        cover:  { vol: 0.95, rough: 0.3,  jump: 0.016, size: 0.03 },
         tails:  { vol: 0.95, rough: 0.3,  jump: 0.012, size: 0.022 },
-        trends: { vol: 1.0,  rough: 0.45, jump: 0.006, size: 0.03 },
         heavy:  { vol: 0.95, rough: 0.3,  jump: 0.018, size: 0.028 },
-        tree:   { vol: 0.8,  rough: 0.2,  jump: 0,     size: 0 },
-        rf:     { vol: 1.15, rough: 0.5,  jump: 0,     size: 0 },
-        mc:     { vol: 1.0,  rough: 0.3,  jump: 0,     size: 0 },
+        pwf:    { vol: 0.9,  rough: 0.3,  jump: 0.01,  size: 0.024 },
+        memory: { vol: 1.05, rough: 0.6,  jump: 0.008, size: 0.03 },
         wf:     { vol: 1.0,  rough: 0.4,  jump: 0.004, size: 0.02 },
+        rf:     { vol: 1.15, rough: 0.5,  jump: 0,     size: 0 },
+        trends: { vol: 1.0,  rough: 0.45, jump: 0.006, size: 0.03 },
+        impact: { vol: 0.8,  rough: 0.2,  jump: 0,     size: 0 },
+        money:  { vol: 0.95, rough: 0.35, jump: 0.004, size: 0.02 },
+        tree:   { vol: 0.8,  rough: 0.2,  jump: 0,     size: 0 },
+        mc:     { vol: 1.0,  rough: 0.3,  jump: 0,     size: 0 },
         steady: { vol: 0.7,  rough: 0.2,  jump: 0,     size: 0, drift: 0.00025 },
         close:  { vol: 0.6,  rough: 0.1,  jump: 0,     size: 0 },
     };
@@ -283,11 +290,13 @@ class Tape {
         this.drawMarkers(g);
 
         // overlays: outgoing then incoming
-        if (this.prevOverlay && this.prevP > 0) Tape.OVERLAYS[this.prevOverlay]?.(ctx, this, g, this.prevP, true);
-        if (this.overlay && this.overlayP > 0) Tape.OVERLAYS[this.overlay]?.(ctx, this, g, this.overlayP, false);
+        if (this.prevOverlay && this.prevP > 0) { this.drawing = this.prevOverlay; Tape.OVERLAYS[this.prevOverlay]?.(ctx, this, g, this.prevP, true); }
+        if (this.overlay && this.overlayP > 0) { this.drawing = this.overlay; Tape.OVERLAYS[this.overlay]?.(ctx, this, g, this.overlayP, false); }
 
         this.drawPath(g);
         this.drawNow(g);
+        if (this.prevOverlay && this.prevP > 0 && Tape.FRONT[this.prevOverlay]) { this.drawing = this.prevOverlay; Tape.FRONT[this.prevOverlay](ctx, this, g, this.prevP, true); }
+        if (this.overlay && this.overlayP > 0 && Tape.FRONT[this.overlay]) { this.drawing = this.overlay; Tape.FRONT[this.overlay](ctx, this, g, this.overlayP, false); }
         ctx.restore();
     }
 
@@ -370,11 +379,23 @@ class Tape {
     /* helpers for overlays */
     caption(g, title, readout, p) {
         const ctx = this.ctx, r = g.r;
-        if (g.mobile && g.dock > 0.5) return;
+        if (!title) return;
+        const tag = this.tags[this.drawing];
+        const head = tag ? `${tag} · ${title}` : title;
+        ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
+        if (g.mobile && g.dock > 0.5) {
+            // docked strip: title only, on a paper chip in the bottom-left corner
+            ctx.globalAlpha = p;
+            const w = ctx.measureText(head).width + 12;
+            ctx.fillStyle = g.bg; ctx.fillRect(r.x + 8, r.y + r.h - 24, w, 18);
+            ctx.fillStyle = g.accent; ctx.textBaseline = 'middle'; ctx.fillText(head, r.x + 14, r.y + r.h - 15);
+            ctx.globalAlpha = 1;
+            return;
+        }
         ctx.globalAlpha = p;
-        ctx.font = '11px "JetBrains Mono", monospace'; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
         const x = r.x + 20, y = r.y + 20;
-        ctx.fillStyle = g.accent; ctx.fillText(title, x, y);
+        ctx.fillStyle = g.accent; ctx.fillText(head, x, y);
         ctx.fillStyle = g.muted; ctx.fillText(readout, x, y + 16);
         ctx.globalAlpha = 1;
     }
@@ -395,30 +416,124 @@ function niceStep(x) {
 }
 
 /* ─────────────── overlays: one per paper ───────────────
-   Each receives (ctx, tape, g, p, leaving). p ∈ [0,1] is progress in; when leaving, p fades out. */
+   Keyed by each paper's data-overlay (which is also its regime). Each receives (ctx, tape, g, p, leaving);
+   p ∈ [0,1] is progress in, and fades out when leaving. OVERLAYS draw behind the path, FRONT in front of it.
+   Every overlay depicts what its paper actually measures; captions get their "P#" prefix from tape.tags. */
+
+const strip = (g) => g.mobile && g.dock > 0.5;                 // drawing inside the docked phone strip
+const AXIS = 56;                                                // keep clear of the price labels on the right
+const band = (g, H) => ({ base: g.r.y + g.r.h - (strip(g) ? 6 : 34), H: strip(g) ? 22 : H });
+const seconds = (T) => (T.reduced ? 0 : performance.now() / 1000);
+const MONO = '11px "JetBrains Mono", monospace';
+
+/* Market impact game (Deep & Rachev): the two-trader equilibrium vector
+   v = A⁻¹1 / 1ᵀA⁻¹1 with A = Γ + 2θI + Γ̃, Γᵢⱼ = G(|tᵢ − tⱼ|), Γ̃ its lower triangle with G(0)/2 on the
+   diagonal, for G(t) = 1/(1+t) on 21 equally spaced dates in [0, 1]: the paper's Figure 1 setting.
+   θ* = G(0)/4. On this grid the last buy-back disappears near 0.86 θ*, as the paper reports. */
+const IMPACT = { N: 21, thetaStar: 0.25, cache: new Map() };
+function impactV(theta) {
+    const key = Math.round(theta * 400);
+    if (IMPACT.cache.has(key)) return IMPACT.cache.get(key);
+    const N = IMPACT.N, th = key / 400, G = (t) => 1 / (1 + t);
+    const t = Array.from({ length: N }, (_, i) => i / (N - 1));
+    const M = t.map((ti, i) => {
+        const row = t.map((tj, j) => G(Math.abs(ti - tj)) + (i === j ? 2 * th + G(0) / 2 : i > j ? G(ti - tj) : 0));
+        row.push(1);
+        return row;
+    });
+    for (let c = 0; c < N; c++) {                               // Gauss–Jordan, partial pivoting
+        let piv = c;
+        for (let r = c + 1; r < N; r++) if (Math.abs(M[r][c]) > Math.abs(M[piv][c])) piv = r;
+        [M[c], M[piv]] = [M[piv], M[c]];
+        for (let r = 0; r < N; r++) {
+            if (r === c) continue;
+            const f = M[r][c] / M[c][c];
+            for (let k = c; k <= N; k++) M[r][k] -= f * M[c][k];
+        }
+    }
+    const x = M.map((row, i) => row[N] / row[i]);
+    const s = x.reduce((a, b) => a + b, 0);
+    const v = x.map((e) => e / s);
+    IMPACT.cache.set(key, v);
+    return v;
+}
+
+/* The Memory of Money: capital chases its own track record, and its price impact erodes the edge it
+   chases (edge = 1 − g·C). Memory read from a trailing window after a lag cycles at high loop gain;
+   recency-weighted (exponential) memory settles. The gain here is illustrative and far above the 0.18
+   the paper estimates for managed futures. Indexed by absolute tape step, so it scrolls with the path. */
+const CROWD = { g: 4, L: 30, lag: 6, lam: 0.06, box: [], exp: [] };
+function crowd(n) {
+    const { g, L, lag, lam, box, exp } = CROWD;
+    while (box.length < n) {
+        const t = box.length;
+        if (t < lag + L) { box.push(0.5); exp.push(0.5); continue; }
+        let s = 0;
+        for (let k = lag; k < lag + L; k++) s += 1 - g * box[t - k];
+        box.push(Math.max(0, s / L));
+        exp.push((1 - lam) * exp[t - 1] + lam * (1 - g * exp[t - 1]));
+    }
+}
+
+/* Probability weighting from normal tempered-stable laws: δ(p) = w(p) − p, in percentage points, for the
+   paper's three orthogonal channels. Approximate signatures after its SPY figure: scale has one crossing
+   (≈7 pp), skew a hump at the median with small tail reversals (≈2 pp), tails three crossings near
+   0.1 / 0.5 / 0.9 (≈3.5 pp). The greedy curve mirrors the fearful one. */
+const PWF = (() => {
+    const raw = {
+        scale: (p) => p * (1 - p) * (1 - 2 * p),
+        skew:  (p) => p * (1 - p) * (p - 0.14) * (0.86 - p),
+        tails: (p) => p * (1 - p) * (p - 0.1) * (0.5 - p) * (p - 0.9),
+    };
+    const peak = { scale: 7.3, skew: 2, tails: 3.5 };
+    const out = {};
+    for (const k in raw) {
+        let m = 0;
+        for (let i = 0; i <= 200; i++) m = Math.max(m, Math.abs(raw[k](i / 200)));
+        out[k] = (p) => (raw[k](p) / m) * peak[k];
+    }
+    return out;
+})();
+
 Tape.OVERLAYS = {
 
-    // P1 — memory & roughness: a smoothed ghost of the path shows what roughness adds
-    rough(ctx, T, g, p) {
-        const a = p * (1 - 0.0);
-        ctx.globalAlpha = a;
-        ctx.strokeStyle = g.accent; ctx.lineWidth = 2; ctx.setLineDash([]);
-        ctx.beginPath();
-        let ema = T.value(g.i0), first = true;
-        for (let i = g.i0; i <= g.i1; i++) {
-            ema += (T.value(i) - ema) * 0.08;
-            const x = g.x(i), y = g.y(ema);
-            if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y);
+    // Amortized inference: 95% intervals for a 99% VaR, replicated. The bootstrap's (grey) miss the true
+    // value far more often than 5%; the learned ones (accent) keep their coverage.
+    cover(ctx, T, g, p) {
+        const r = g.r, st = strip(g), { mean, sd } = T.windowStats(g);
+        const now = T.nowV || T.value(g.i1);
+        const y0 = g.y(now * Math.exp(mean - 2.326 * sd));      // the window's 99% VaR level, from "now"
+        const s = st ? 4 : Math.max(6, (r.h - 160) * 0.022);   // px per unit of sampling error
+        const K = st ? 12 : 20, rr = Tape.rng(2607), reach = Math.ceil(K * p);
+        const span = g.nowX - r.x - 24;
+        ctx.globalAlpha = p;
+        ctx.strokeStyle = g.ink; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(r.x, Math.round(y0) + 0.5); ctx.lineTo(r.x + r.w, Math.round(y0) + 0.5); ctx.stroke();
+        ctx.setLineDash([]);
+        const bar = (x, z, half, col) => {
+            const c = y0 - z * s, miss = Math.abs(z) > half;
+            ctx.strokeStyle = miss ? g.muted : col; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(x, c - half * s); ctx.lineTo(x, c + half * s); ctx.stroke();
+            if (miss) { ctx.fillStyle = g.ink; ctx.beginPath(); ctx.arc(x, y0, 2.4, 0, Math.PI * 2); ctx.fill(); }
+        };
+        for (let k = 0; k < K; k++) {
+            const zb = Tape.gauss(rr) + 0.6, zn = Tape.gauss(rr);  // drawn every k so the pattern never shifts
+            if (k >= reach) continue;
+            const x = r.x + 12 + ((k + 0.5) * span) / K;
+            bar(x - 3, zb, 1.96 * 0.7, g.line);                 // too narrow and off-centre: under-covers
+            bar(x + 3, zn, 1.96, g.accent);                     // calibrated
         }
-        ctx.stroke();
+        if (!st) {
+            ctx.font = MONO; ctx.textBaseline = 'bottom'; ctx.fillStyle = g.muted;
+            ctx.fillText('true 99% VaR', r.x + 20, y0 - 6);
+        }
         ctx.globalAlpha = 1;
-        T.caption(g, 'P1 · rough volatility, H ≈ 0.10', 'accent: the long memory under the path', p);
+        T.caption(g, 'intervals where the bootstrap fails', 'grey: bootstrap · accent: learned · ● interval missed', p);
     },
 
-    // P2 — tail scarcity: ±2σ band; observations beyond it are the only data the tails have
+    // Tail scarcity: ±2σ band; observations beyond it are the only data the tails have
     tails(ctx, T, g, p) {
         const { mean, sd } = T.windowStats(g);
-        // corridor: where the next value is expected to land, ±2σ around the last one
         ctx.globalAlpha = p * 0.7;
         ctx.fillStyle = g.surface;
         ctx.beginPath();
@@ -435,15 +550,157 @@ Tape.OVERLAYS = {
             }
         }
         ctx.globalAlpha = 1;
-        T.caption(g, 'P2 · where the tails run out of data', `outside ±2σ: ${n} of ${g.i1 - g.i0} observations`, p);
+        T.caption(g, 'where the tails run out of data', `outside ±2σ: ${n} of ${g.i1 - g.i0} observations`, p);
     },
 
-    // P3 — search attention leads volatility: an attention series along the floor, a warning flag when it crosses
+    // Heavy tails: histogram of window returns against a Gaussian fit; tail excess in accent
+    heavy(ctx, T, g, p) {
+        if (strip(g)) { T.caption(g, 'heavy tails vs. the Gaussian', '', p); return; }
+        const r = g.r, { mean, sd } = T.windowStats(g);
+        const bins = 25, span = 4.5 * sd;
+        const counts = new Array(bins).fill(0);
+        let n = 0;
+        for (let i = g.i0 + 1; i <= g.i1; i++) {
+            const z = (T.ret[i] - mean) / span; const b = Math.floor((z + 0.5) * bins);
+            if (b >= 0 && b < bins) { counts[b]++; n++; }
+        }
+        const maxC = Math.max(1, ...counts);
+        const x0 = r.x + r.w - AXIS, wmax = Math.min(130, r.w * 0.24);
+        const hgt = Math.min(r.h - 220, 420), yTop = r.y + (r.h - hgt) / 2, bh = hgt / bins;
+        ctx.globalAlpha = p;
+        for (let b = 0; b < bins; b++) {
+            const w = (counts[b] / maxC) * wmax;
+            const z = ((b + 0.5) / bins - 0.5) * span / sd;
+            ctx.fillStyle = Math.abs(z) > 2.2 ? g.accent : g.line;
+            ctx.fillRect(x0 - w, yTop + (bins - 1 - b) * bh + 1, w, bh - 2);
+        }
+        ctx.strokeStyle = g.ink; ctx.lineWidth = 1.2; ctx.beginPath();
+        for (let b = 0; b <= bins * 4; b++) {
+            const z = ((b / (bins * 4)) - 0.5) * span / sd;
+            const dens = Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
+            const expected = n * dens * (span / bins) / sd;
+            const w = (expected / maxC) * wmax;
+            const y = yTop + hgt - (b / (bins * 4)) * hgt;
+            b ? ctx.lineTo(x0 - w, y) : ctx.moveTo(x0 - w, y);
+        }
+        ctx.stroke();
+        let m4 = 0, m2 = 0;
+        for (let i = g.i0 + 1; i <= g.i1; i++) { const d = T.ret[i] - mean; m2 += d * d; m4 += d ** 4; }
+        const kurt = (m4 / n) / Math.pow(m2 / n, 2);
+        ctx.globalAlpha = 1;
+        T.caption(g, 'heavy tails vs. the Gaussian', `window returns vs. normal fit · kurtosis ${kurt.toFixed(1)}`, p);
+    },
+
+    // Volatility persistence, the published audit: a rolling estimate over a trailing window rises when a
+    // turbulent stretch enters the window and falls when it leaves. It records the crisis, not a change in
+    // the underlying memory.
+    memory(ctx, T, g, p) {
+        const r = g.r, st = strip(g), L = st ? 40 : 60, C = 22;
+        let c0 = g.i0, best = -1;
+        for (let i = g.i0; i + C <= g.i1; i += 2) {
+            let s = 0;
+            for (let k = 0; k < C; k++) s += T.sig[i + k];
+            if (s > best) { best = s; c0 = i; }
+        }
+        const c1 = c0 + C, top = r.y + (st ? 0 : 56);
+        ctx.globalAlpha = p;
+        ctx.fillStyle = g.surface; ctx.fillRect(g.x(c0), top, g.x(c1) - g.x(c0), r.y + r.h - top);
+        const xe = Math.round(g.x(c1 + L)) + 0.5;
+        if (xe < r.x + r.w) {
+            ctx.strokeStyle = g.accent; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+            ctx.beginPath(); ctx.moveTo(xe, top); ctx.lineTo(xe, r.y + r.h); ctx.stroke(); ctx.setLineDash([]);
+        }
+        if (!st) {
+            ctx.font = MONO; ctx.textBaseline = 'top';
+            ctx.fillStyle = g.muted; ctx.fillText('turbulence', g.x(c0) + 4, top + 40);
+            if (xe < r.x + r.w - 90) { ctx.fillStyle = g.accent; ctx.fillText('leaves the window', xe + 5, top + 40); }
+        }
+        const { base, H } = band(g, 70);
+        const vals = [];
+        let lo = Infinity, hi = -Infinity;
+        for (let i = g.i0; i <= g.i1; i++) {
+            let s = 0, n = 0;
+            for (let k = Math.max(0, i - L + 1); k <= i; k++) { s += T.sig[k]; n++; }
+            const v = s / n; vals.push(v);
+            if (v < lo) lo = v; if (v > hi) hi = v;
+        }
+        ctx.strokeStyle = g.accent; ctx.lineWidth = 2; ctx.beginPath();
+        const reach = Math.floor(vals.length * p);
+        for (let k = 0; k < reach; k++) {
+            const x = g.x(g.i0 + k), y = base - ((vals[k] - lo) / (hi - lo + 1e-12)) * H;
+            k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.stroke();
+        if (!st) {
+            const xa = g.nowX - L * T.sx, yb = base + 12;
+            ctx.strokeStyle = g.ink; ctx.lineWidth = 1; ctx.beginPath();
+            ctx.moveTo(xa, yb - 4); ctx.lineTo(xa, yb); ctx.lineTo(g.nowX, yb); ctx.lineTo(g.nowX, yb - 4); ctx.stroke();
+            ctx.font = MONO; ctx.textBaseline = 'top'; ctx.fillStyle = g.muted; ctx.textAlign = 'right';
+            ctx.fillText('trailing window', xa - 6, yb - 6); ctx.textAlign = 'left';
+        }
+        ctx.globalAlpha = 1;
+        T.caption(g, 'rolling memory records the crisis window', 'shade: turbulence · accent: trailing-window estimate', p);
+    },
+
+    // Walk-forward validation: train / test windows marching along the tape
+    wf(ctx, T, g, p) {
+        const r = g.r, train = 90, test = 30, per = train + test;
+        const top = r.y + (strip(g) ? 0 : 56), h = r.h - (top - r.y);
+        ctx.globalAlpha = p;
+        ctx.font = MONO; ctx.textBaseline = 'top';
+        const start = Math.floor(g.i0 / per) * per;
+        for (let s = start; s < g.i1 + per; s += per) {
+            const x0 = g.x(s), x1 = g.x(s + train), x2 = g.x(s + per);
+            ctx.fillStyle = g.surface; ctx.fillRect(x0, top, x1 - x0, h);
+            ctx.save(); ctx.beginPath(); ctx.rect(x1, top, x2 - x1, h); ctx.clip();
+            ctx.strokeStyle = g.line; ctx.lineWidth = 1;
+            for (let xx = x1 - h; xx < x2; xx += 8) { ctx.beginPath(); ctx.moveTo(xx, top + h); ctx.lineTo(xx + h, top); ctx.stroke(); }
+            ctx.restore();
+            ctx.strokeStyle = g.accent; ctx.beginPath(); ctx.moveTo(Math.round(x1) + 0.5, top); ctx.lineTo(Math.round(x1) + 0.5, top + h); ctx.stroke();
+            if (!strip(g)) {
+                ctx.fillStyle = g.muted; ctx.fillText('train', x0 + 6, top + 40);
+                ctx.fillStyle = g.accent; ctx.fillText('test', x1 + 6, top + 40);
+            }
+        }
+        ctx.globalAlpha = 1;
+        T.caption(g, 'walk-forward, strictly out of sample', 'train → test → roll, never look back', p);
+    },
+
+    // Random-forest signals at minute frequency: crossover trades, drawdown shaded, gain/loss ratio
+    rf(ctx, T, g, p) {
+        ctx.globalAlpha = p;
+        let peak = -Infinity;
+        ctx.fillStyle = g.surface;
+        ctx.beginPath(); ctx.moveTo(g.x(g.i0), g.y(T.value(g.i0)));
+        for (let i = g.i0; i <= g.i1; i++) { peak = Math.max(peak, T.value(i)); ctx.lineTo(g.x(i), g.y(peak)); }
+        for (let i = g.i1; i >= g.i0; i--) ctx.lineTo(g.x(i), g.y(T.value(i)));
+        ctx.closePath(); ctx.fill();
+        let f = T.value(g.i0), s = f, prev = 0, up = 0, dn = 0;
+        for (let i = g.i0; i <= g.i1; i++) {
+            const v = T.value(i);
+            f += (v - f) * 0.18; s += (v - s) * 0.05;
+            const sig = Math.sign(f - s);
+            if (sig !== prev && i > g.i0 + 10) {
+                const x = g.x(i), y = g.y(v);
+                ctx.fillStyle = sig > 0 ? g.accent : g.ink;
+                ctx.beginPath();
+                if (sig > 0) { ctx.moveTo(x, y + 12); ctx.lineTo(x - 4, y + 19); ctx.lineTo(x + 4, y + 19); }
+                else { ctx.moveTo(x, y - 12); ctx.lineTo(x - 4, y - 19); ctx.lineTo(x + 4, y - 19); }
+                ctx.closePath(); ctx.fill();
+            }
+            prev = sig;
+            if (i > g.i0) { const rr = T.ret[i]; if (rr > 0) up += rr; else dn -= rr; }
+        }
+        ctx.globalAlpha = 1;
+        const rach = dn > 0 ? up / dn : 0;
+        T.caption(g, 'random forests at minute frequency', `▲ buy ▼ sell · shade: drawdown · gain/loss ${rach.toFixed(2)}`, p);
+    },
+
+    // Search attention leads volatility: an attention series along the floor, a warning flag when it crosses
     trends(ctx, T, g, p) {
         const r = g.r, lead = 36;
         T.ensure(g.i1 + lead + 2);
-        const base = r.y + r.h - (g.mobile && g.dock > 0.5 ? 6 : 34);
-        const H = g.mobile && g.dock > 0.5 ? 18 : 64;
+        const { base, H } = band(g, 64);
         let peak = 0; const att = [];
         for (let i = g.i0; i <= g.i1; i++) {
             let s = 0; for (let k = 0; k < 12; k++) s += T.sig[Math.min(T.len - 1, i + lead + k)];
@@ -462,60 +719,71 @@ Tape.OVERLAYS = {
             const x = g.x(warned) + 0.5;
             ctx.strokeStyle = g.accent; ctx.setLineDash([3, 3]);
             ctx.beginPath(); ctx.moveTo(x, r.y + 60); ctx.lineTo(x, base); ctx.stroke(); ctx.setLineDash([]);
-            if (!(g.mobile && g.dock > 0.5)) {
-                ctx.font = '11px "JetBrains Mono", monospace'; ctx.fillStyle = g.accent; ctx.textBaseline = 'top';
+            if (!strip(g)) {
+                ctx.font = MONO; ctx.fillStyle = g.accent; ctx.textBaseline = 'top';
                 ctx.fillText('▲ warning', x + 6, r.y + 62);
             }
         }
         ctx.globalAlpha = 1;
-        T.caption(g, 'P3 · search attention as an early warning', 'bars: attention · flag: VIX ≥ 30 ahead', p);
+        T.caption(g, 'search attention as an early warning', 'bars: attention · flag: VIX ≥ 30 ahead', p);
     },
 
-    // P4 — heavy tails: histogram of window returns on the right edge with a Gaussian fit; excess in the tails is accent
-    heavy(ctx, T, g, p) {
-        if (g.mobile && g.dock > 0.5) { T.caption(g, '', '', p); return; }
-        const r = g.r, { mean, sd } = T.windowStats(g);
-        const bins = 25, span = 4.5 * sd;
-        const counts = new Array(bins).fill(0);
-        let n = 0;
-        for (let i = g.i0 + 1; i <= g.i1; i++) {
-            const z = (T.ret[i] - mean) / span; const b = Math.floor((z + 0.5) * bins);
-            if (b >= 0 && b < bins) { counts[b]++; n++; }
-        }
-        const maxC = Math.max(1, ...counts);
-        const x0 = r.x + r.w - 20, wmax = Math.min(130, r.w * 0.24);
-        const hgt = Math.min(r.h - 220, 420), yTop = r.y + (r.h - hgt) / 2, bh = hgt / bins;
+    // Market impact game: the two traders' equilibrium schedule on 21 dates as the transaction cost θ rises.
+    // Below θ* it zig-zags (accent: buy-backs); the zig-zags shrink and are gone by θ* = G(0)/4.
+    impact(ctx, T, g, p) {
+        const r = g.r;
+        const u = Math.min(1, (seconds(T) % 8) / 8 / 0.8);       // sweep θ up (slowly where the zig-zags are), then hold
+        const m = T.reduced ? 0.5 : 1.1 * u * u;
+        const v = impactV(m * IMPACT.thetaStar);
+        const N = v.length, { base, H } = band(g, 96);
+        const zero = base - H * 0.45, amp = Math.max(...v.map(Math.abs));
+        const x0 = r.x + 16, x1 = g.nowX - 8, bw = (x1 - x0) / N;
         ctx.globalAlpha = p;
-        for (let b = 0; b < bins; b++) {
-            const w = (counts[b] / maxC) * wmax;
-            const z = ((b + 0.5) / bins - 0.5) * span / sd;
-            ctx.fillStyle = Math.abs(z) > 2.2 ? g.accent : g.line;
-            ctx.fillRect(x0 - w, yTop + (bins - 1 - b) * bh + 1, w, bh - 2);
+        ctx.strokeStyle = g.line; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x0, Math.round(zero) + 0.5); ctx.lineTo(x1, Math.round(zero) + 0.5); ctx.stroke();
+        const reach = Math.ceil(N * p);
+        for (let i = 0; i < reach; i++) {
+            const h = (v[i] / amp) * H * 0.5;
+            ctx.fillStyle = v[i] < 0 ? g.accent : g.ink;
+            ctx.fillRect(x0 + i * bw + bw * 0.2, h > 0 ? zero - h : zero, bw * 0.6, Math.max(1, Math.abs(h)));
         }
-        // gaussian with same mean/sd, scaled to histogram
-        ctx.strokeStyle = g.ink; ctx.lineWidth = 1.2; ctx.beginPath();
-        for (let b = 0; b <= bins * 4; b++) {
-            const z = ((b / (bins * 4)) - 0.5) * span / sd;
-            const dens = Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
-            const expected = n * dens * (span / bins) / sd;
-            const w = (expected / maxC) * wmax;
-            const y = yTop + hgt - (b / (bins * 4)) * hgt;
-            b ? ctx.lineTo(x0 - w, y) : ctx.moveTo(x0 - w, y);
-        }
-        ctx.stroke();
-        // kurtosis
-        let m4 = 0, m2 = 0;
-        for (let i = g.i0 + 1; i <= g.i1; i++) { const d = T.ret[i] - mean; m2 += d * d; m4 += d ** 4; }
-        const kurt = (m4 / n) / Math.pow(m2 / n, 2);
         ctx.globalAlpha = 1;
-        T.caption(g, 'P4 · heavy tails vs. the Gaussian', `window returns vs. normal fit · kurtosis ${kurt.toFixed(1)}`, p);
+        T.caption(g, 'a market impact game: zig-zags end at θ*', `θ = ${m.toFixed(2)} θ* · bars: equilibrium trades · accent: buy-backs`, p);
     },
 
-    // P5 — binomial tree from "now", with a bid–ask band on every node
+    // The Memory of Money: the shaded box behind "now" is the track record capital reads, after a lag.
+    // Capital that chases it cycles (accent); recency-weighted memory settles (grey).
+    money(ctx, T, g, p) {
+        const r = g.r, st = strip(g), { L, lag } = CROWD;
+        crowd(g.i1 + 2);
+        const top = r.y + (st ? 0 : 56);
+        ctx.globalAlpha = p;
+        const xa = g.nowX - (lag + L) * T.sx, xb = g.nowX - lag * T.sx;
+        ctx.fillStyle = g.surface; ctx.fillRect(xa, top, xb - xa, r.y + r.h - top);
+        ctx.strokeStyle = g.accent; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(Math.round(xb) + 0.5, top); ctx.lineTo(Math.round(xb) + 0.5, r.y + r.h); ctx.stroke();
+        if (!st) {
+            ctx.font = MONO; ctx.textBaseline = 'top'; ctx.fillStyle = g.muted; ctx.textAlign = 'right';
+            ctx.fillText('track record · lag', xb - 4, top + 40); ctx.textAlign = 'left';
+        }
+        const { base, H } = band(g, 80);
+        const reach = g.i0 + Math.floor((g.i1 - g.i0) * p);
+        const line = (arr, col, lw) => {
+            ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+            for (let i = g.i0; i <= reach; i++) { const x = g.x(i), y = base - Math.min(1, arr[i]) * H; i === g.i0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+            ctx.stroke();
+        };
+        line(CROWD.exp, g.muted, 1.2);
+        line(CROWD.box, g.accent, 2);
+        ctx.globalAlpha = 1;
+        T.caption(g, 'capital that chases a trailing record', 'accent: trailing-window memory cycles · grey: recency-weighted settles', p);
+    },
+
+    // Binomial tree from "now", with a bid–ask band on every node
     tree(ctx, T, g, p) {
         const r = g.r, v = T.nowV || T.value(g.i1);
-        const steps = g.mobile && g.dock > 0.5 ? 4 : 7;
-        const room = r.x + r.w - g.nowX - 28;
+        const steps = strip(g) ? 4 : 7;
+        const room = r.x + r.w - g.nowX - (strip(g) ? 12 : AXIS);
         const dx = room / steps;
         const u = 1 + 1.9 * T.sig[g.i1] * 2.2, d = 1 / u;
         const spread = 0.35 * T.sig[g.i1] * 2.2;
@@ -539,54 +807,19 @@ Tape.OVERLAYS = {
             }
         }
         ctx.globalAlpha = 1;
-        T.caption(g, 'P5 · binomial tree with microstructure', 'accent ticks: bid–ask spread at each node', p);
+        T.caption(g, 'binomial tree with microstructure', 'accent ticks: bid–ask spread at each node', p);
     },
 
-    // P6 — random-forest signals at minute frequency: crossover trades, drawdown shaded, Rachev ratio
-    rf(ctx, T, g, p) {
-        const r = g.r;
-        ctx.globalAlpha = p;
-        // drawdown shading
-        let peak = -Infinity;
-        ctx.fillStyle = g.surface;
-        ctx.beginPath(); ctx.moveTo(g.x(g.i0), g.y(T.value(g.i0)));
-        for (let i = g.i0; i <= g.i1; i++) { peak = Math.max(peak, T.value(i)); ctx.lineTo(g.x(i), g.y(peak)); }
-        for (let i = g.i1; i >= g.i0; i--) ctx.lineTo(g.x(i), g.y(T.value(i)));
-        ctx.closePath(); ctx.fill();
-        // trades from a fast/slow crossover
-        let f = T.value(g.i0), s = f, prev = 0, buys = 0, sells = 0;
-        let up = 0, dn = 0;
-        for (let i = g.i0; i <= g.i1; i++) {
-            const v = T.value(i);
-            f += (v - f) * 0.18; s += (v - s) * 0.05;
-            const sig = Math.sign(f - s);
-            if (sig !== prev && i > g.i0 + 10) {
-                const x = g.x(i), y = g.y(v);
-                ctx.fillStyle = sig > 0 ? g.accent : g.ink;
-                ctx.beginPath();
-                if (sig > 0) { ctx.moveTo(x, y + 12); ctx.lineTo(x - 4, y + 19); ctx.lineTo(x + 4, y + 19); buys++; }
-                else { ctx.moveTo(x, y - 12); ctx.lineTo(x - 4, y - 19); ctx.lineTo(x + 4, y - 19); sells++; }
-                ctx.closePath(); ctx.fill();
-            }
-            prev = sig;
-            if (i > g.i0) { const rr = T.ret[i]; if (rr > 0) up += rr; else dn -= rr; }
-        }
-        ctx.globalAlpha = 1;
-        const rach = dn > 0 ? (up / dn) : 0;
-        T.caption(g, 'P6 · random forests at minute frequency', `▲ buy ▼ sell · shade: drawdown · gain/loss ${rach.toFixed(2)}`, p);
-        void r;
-    },
-
-    // P7 — Monte Carlo fan from "now" with an ensemble median
+    // Monte Carlo fan from "now" with an ensemble median
     mc(ctx, T, g, p) {
         const r = g.r, v = T.nowV || T.value(g.i1);
-        const N = g.mobile && g.dock > 0.5 ? 14 : 40;
-        const room = r.x + r.w - g.nowX - 16;
+        const N = strip(g) ? 14 : 40;
+        const room = r.x + r.w - g.nowX - (strip(g) ? 12 : AXIS);
         const H = Math.max(10, Math.floor(room / T.sx));
         const sd = T.sig[g.i1] * 1.4;
         const paths = [];
         for (let n = 0; n < N; n++) {
-            const rr = Tape.rng(T.seed + 977 * n + g.i1 * 0);
+            const rr = Tape.rng(T.seed + 977 * n);
             const arr = [v];
             for (let k = 1; k <= H; k++) arr.push(arr[k - 1] * Math.exp(sd * Tape.gauss(rr)));
             paths.push(arr);
@@ -602,38 +835,56 @@ Tape.OVERLAYS = {
         ctx.globalAlpha = p;
         ctx.strokeStyle = g.accent; ctx.lineWidth = 2; ctx.beginPath();
         for (let k = 0; k <= reach; k++) {
-            const col = paths.map(a => a[k]).sort((a, b) => a - b);
-            const med = col[Math.floor(col.length / 2)];
-            const x = g.nowX + k * T.sx, y = g.y(med); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+            const col = paths.map((a) => a[k]).sort((a, b) => a - b);
+            const x = g.nowX + k * T.sx, y = g.y(col[Math.floor(col.length / 2)]);
+            k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
         }
         ctx.stroke();
         ctx.globalAlpha = 1;
-        T.caption(g, 'P7 · Monte Carlo scenarios + ensemble', `${N} futures from now · accent: ensemble median`, p);
+        T.caption(g, 'Monte Carlo scenarios + ensemble', `${N} futures from now · accent: ensemble median`, p);
     },
+};
 
-    // P8 — walk-forward validation: train / test windows marching along the tape
-    wf(ctx, T, g, p) {
-        const r = g.r, train = 90, test = 30, per = train + test;
-        const top = r.y + (g.mobile && g.dock > 0.5 ? 0 : 56), h = r.h - (top - r.y);
+Tape.FRONT = {
+
+    // Probability weighting from NTS laws: an inset of δ(p) = w(p) − p, cycling through the scale, skew and
+    // tail channels. Drawn in front of the path so the curve stays legible.
+    pwf(ctx, T, g, p) {
+        const r = g.r, st = strip(g);
+        const W = st ? 120 : Math.min(210, r.w * 0.38), H = st ? r.h - 36 : 124;
+        const x0 = st ? r.x + r.w * 0.5 - W / 2 : r.x + r.w - AXIS - W, y0 = st ? r.y + 8 : r.y + 104;
+        const chans = ['scale', 'skew', 'tails'];
+        const t = seconds(T) / 3.2, k = Math.floor(t) % 3, f = t - Math.floor(t);
+        const mix = Math.max(0, Math.min(1, (f - 0.7) / 0.3)), e = mix * mix * (3 - 2 * mix);
+        const a = PWF[chans[k]], b = PWF[chans[(k + 1) % 3]];
+        const d = (q) => (1 - e) * a(q) + e * b(q);
+        const ymid = y0 + H / 2, sc = (H / 2 - 8) / 8;          // ±8 pp fills the panel
         ctx.globalAlpha = p;
-        ctx.font = '11px "JetBrains Mono", monospace'; ctx.textBaseline = 'top';
-        const start = Math.floor(g.i0 / per) * per;
-        for (let s = start; s < g.i1 + per; s += per) {
-            const x0 = g.x(s), x1 = g.x(s + train), x2 = g.x(s + per);
-            ctx.fillStyle = g.surface; ctx.fillRect(x0, top, x1 - x0, h);
-            // hatched test window
-            ctx.save(); ctx.beginPath(); ctx.rect(x1, top, x2 - x1, h); ctx.clip();
-            ctx.strokeStyle = g.line; ctx.lineWidth = 1;
-            for (let xx = x1 - h; xx < x2; xx += 8) { ctx.beginPath(); ctx.moveTo(xx, top + h); ctx.lineTo(xx + h, top); ctx.stroke(); }
-            ctx.restore();
-            ctx.strokeStyle = g.accent; ctx.beginPath(); ctx.moveTo(Math.round(x1) + 0.5, top); ctx.lineTo(Math.round(x1) + 0.5, top + h); ctx.stroke();
-            if (!(g.mobile && g.dock > 0.5)) {
-                ctx.fillStyle = g.muted; ctx.fillText('train', x0 + 6, top + 40);
-                ctx.fillStyle = g.accent; ctx.fillText('test', x1 + 6, top + 40);
+        ctx.fillStyle = g.bg; ctx.fillRect(x0, y0, W, H);
+        ctx.strokeStyle = g.line; ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, y0 + 0.5, W - 1, H - 1);
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(x0, Math.round(ymid) + 0.5); ctx.lineTo(x0 + W, Math.round(ymid) + 0.5); ctx.stroke();
+        ctx.setLineDash([]);
+        const curve = (sign, col, lw) => {
+            const n = 90, reach = Math.max(2, Math.floor(n * p));
+            ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+            for (let i = 0; i <= reach; i++) {
+                const q = i / n, x = x0 + 4 + q * (W - 8), y = ymid - sign * d(q) * sc;
+                i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
             }
+            ctx.stroke();
+        };
+        curve(-1, g.muted, 1);
+        curve(1, g.accent, 2);
+        if (!st) {
+            ctx.font = MONO; ctx.textBaseline = 'top';
+            ctx.fillStyle = g.muted; ctx.fillText('w(p) − p', x0 + 8, y0 + 7);
+            ctx.textAlign = 'right'; ctx.fillStyle = g.ink;
+            ctx.fillText(`${chans[e > 0.5 ? (k + 1) % 3 : k]} channel`, x0 + W - 8, y0 + 7);
+            ctx.textAlign = 'left';
         }
         ctx.globalAlpha = 1;
-        T.caption(g, 'P8 · walk-forward, strictly out of sample', 'train → test → roll, never look back', p);
+        T.caption(g, 'probability weighting from NTS laws', 'three channels, ±8 pp · accent: fearful · grey: greedy', p);
     },
 };
 

@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Akash Deep — Mathematical Finance, Texas Tech</title>
-    <meta name="description" content="Akash Deep — PhD researcher in Mathematical Finance at Texas Tech University. Machine learning and stochastic processes for volatility, tails, and market microstructure.">
+    <title>Akash Deep — Statistics &amp; Mathematical Finance</title>
+    <meta name="description" content="Akash Deep — statistical inference for heavy-tailed data and the models of financial markets, with S.T. Rachev and F.J. Fabozzi. Papers, code, and books in preparation.">
     <meta name="author" content="Akash Deep">
     <link rel="canonical" href="https://akashdeepo.github.io/">
 
     <meta property="og:type" content="profile">
-    <meta property="og:title" content="Akash Deep — Mathematical Finance">
-    <meta property="og:description" content="PhD researcher at Texas Tech University. Machine learning and stochastic processes for volatility, tails, and market microstructure — 12 publications, 71 citations.">
+    <meta property="og:title" content="Akash Deep — Statistics &amp; Mathematical Finance">
+    <meta property="og:description" content="Statistical inference for heavy tails and the models markets break, checked out of sample — 5 journal articles, 96 citations.">
     <meta property="og:url" content="https://akashdeepo.github.io/">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Akash Deep — Mathematical Finance">
-    <meta name="twitter:description" content="PhD researcher at Texas Tech University. Machine learning and stochastic processes for volatility, tails, and market microstructure.">
+    <meta name="twitter:title" content="Akash Deep — Statistics &amp; Mathematical Finance">
+    <meta name="twitter:description" content="Statistical inference for heavy tails and the models markets break, checked out of sample.">
 
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
@@ -28,13 +28,15 @@
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Akash Deep",
-        "jobTitle": "PhD Student, Mathematical Finance",
+        "jobTitle": "Researcher, Statistics and Mathematical Finance",
         "affiliation": { "@type": "Organization", "name": "Texas Tech University" },
+        "alumniOf": { "@type": "Organization", "name": "Texas Tech University" },
         "url": "https://akashdeepo.github.io/",
         "email": "mailto:akash404deep@gmail.com",
         "sameAs": [
-            "https://linkedin.com/in/akashdeepo",
+            "https://scholar.google.com/citations?user=syi9vkcAAAAJ",
             "https://github.com/akashdeepo",
+            "https://linkedin.com/in/akashdeepo",
             "https://www.kaggle.com/akashdeepo",
             "https://www.deepaifinance.com/"
         ]
@@ -79,10 +81,10 @@
     <!-- ─────────── HERO ─────────── -->
     <header class="hero" id="top">
         <div class="hero-copy">
-            <p class="eyebrow mono">Akash Deep · PhD, Mathematical Finance · Texas Tech University</p>
+            <p class="eyebrow mono"><span class="who">Akash Deep</span> · Statistics &amp; Mathematical Finance</p>
             <h1>Markets are mostly noise.<br>I study the part that isn't.</h1>
-            <p class="lede">Machine learning and stochastic processes for volatility, tails, and market
-               microstructure — with S.&#8202;T.&#8202;Rachev and F.&#8202;J.&#8202;Fabozzi.</p>
+            <p class="lede">Statistical inference for heavy tails, and the models markets break — judged on
+               coverage, out of sample, and on real data. With S.&#8202;T.&#8202;Rachev and F.&#8202;J.&#8202;Fabozzi.</p>
             <p class="actions">
                 <a class="btn" href="#papers">Read the papers</a>
                 <a class="textlink" href="mailto:akash404deep@gmail.com">akash404deep@gmail.com</a>
@@ -108,18 +110,22 @@
     <section class="sec" id="research">
         <div class="sec-inner">
             <h2><span class="num mono">01</span>Research</h2>
-            <p class="big reveal">I am a PhD student in Mathematical Finance at Texas Tech University,
-               working with <strong>Svetlozar Rachev</strong> on machine learning for quantitative finance.</p>
+            <p class="big reveal">I work on statistical inference for heavy-tailed data and on the financial
+               models built on it, with <strong>Svetlozar Rachev</strong> (Texas Tech) and
+               <strong>Frank Fabozzi</strong> (Johns Hopkins).</p>
             <p class="reveal">The through-line is simple to state and hard to do: take the parts of a
-               market that look like noise — volatility, tail events, the microstructure of order flow —
-               and ask which of them carry information that a model can actually learn, out of sample,
-               without fooling itself. Alongside the academic work I co-founded DeepAI Finance, where the
-               same models meet live portfolios.</p>
+               market that look like noise — volatility, tail events, the flow of orders and capital — and
+               ask what can actually be learned from them, and how sure we can be. In practice that means
+               intervals that keep their coverage where the bootstrap fails, models that take heavy tails
+               seriously, and claims checked out of sample, our own included.</p>
+            <p class="reveal">Next: uncertainty for tail estimators under serial dependence and long memory;
+               local rather than average coverage; calibrated forecasts of tail risk. Alongside the research
+               I co-founded DeepAI Finance, where the same models meet live portfolios.</p>
 
             <dl class="facts reveal">
-                <div><dt class="mono">2024 – 2028</dt><dd>PhD, Mathematical Finance · Texas Tech University · Presidential Scholar, full funding</dd></div>
-                <div><dt class="mono">2022 – 2023</dt><dd>MS, Interdisciplinary Studies · Mathematical Finance &amp; Quantum Physics</dd></div>
-                <div><dt class="mono">2018 – 2022</dt><dd>BS, Applied Physics · Mathematics minor · Texas Tech University</dd></div>
+                <div><dt class="mono">2024 – 2026</dt><dd>Graduate coursework, Mathematical Finance · Texas Tech University — stochastic calculus, advanced probability, mathematical statistics, time series, numerical PDEs</dd></div>
+                <div><dt class="mono">2022 – 2023</dt><dd>MS, Interdisciplinary Studies (Physics, Mathematics) · Texas Tech University</dd></div>
+                <div><dt class="mono">2018 – 2022</dt><dd>BS, Physics (Applied Physics) · Mathematics minor · Texas Tech University · Presidential Scholarship</dd></div>
             </dl>
         </div>
     </section>
@@ -128,17 +134,18 @@
     <section class="sec" id="papers">
         <div class="sec-inner">
             <h2><span class="num mono">02</span>Papers</h2>
-            <p class="sec-note mono">Each paper is an event on the tape. As one comes into view, the
-               process changes regime and the margin draws what that paper measures.</p>
+            <p class="sec-note mono">Grouped by question. Each paper is an event on the tape: as one comes
+               into view, the process changes regime and the margin draws what that paper measures.</p>
 
+            <p class="theme label mono">Inference for heavy tails</p>
             <ol class="papers">
 
-                <li class="paper reveal" data-overlay="rough">
-                    <p class="phead mono"><span class="pn">P1</span>arXiv:2605.24285 · 2026 · preprint</p>
-                    <h3><a href="https://arxiv.org/abs/2605.24285" target="_blank" rel="noopener">Memory, Roughness, and Information Persistence in Financial Markets: A Structural Approach to Volatility Forecasting</a></h3>
-                    <p class="pstat"><strong>d̂ = 0.44</strong><span>long-memory estimate, 115 S&amp;P 500 stocks</span></p>
-                    <p class="pnote">Volatility remembers. Persistence itself carries forecasting information — and it matters most exactly when markets are under stress.</p>
-                    <p class="pmeta mono">w/ N. Appiah, S.T. Rachev <button type="button" class="bib" data-i="0">bibtex</button></p>
+                <li class="paper reveal" data-overlay="cover">
+                    <p class="phead mono"><span class="pn">P1</span>arXiv:2607.16666 · 2026 · preprint</p>
+                    <h3><a href="https://arxiv.org/abs/2607.16666" target="_blank" rel="noopener">Amortized Inference for Sampling Distributions Where the Bootstrap Fails</a></h3>
+                    <p class="pstat"><strong>94.7%</strong><span>coverage of 95% intervals for a 99% VaR, where no distribution-free interval can pass 85.1%</span></p>
+                    <p class="pnote">A network trained on simulated data learns a statistic's whole sampling distribution, and its intervals hold their coverage where the bootstrap is inconsistent: maxima, means under infinite variance, extreme quantiles, the Hill estimator.</p>
+                    <p class="pmeta mono">sole author <a href="https://github.com/akashdeepo/Bootstrap_Backprop" target="_blank" rel="noopener">code + pretrained models</a> <button type="button" class="bib" data-i="0">bibtex</button></p>
                 </li>
 
                 <li class="paper reveal" data-overlay="tails">
@@ -146,67 +153,128 @@
                     <h3><a href="https://arxiv.org/abs/2607.03888" target="_blank" rel="noopener">Local Gaussian Correlation in the Tails: A Scarcity Diagnostic, an Optimal Local Bandwidth, and the Limits of Adaptivity</a></h3>
                     <p class="pstat"><strong>n<sup>−1/6</sup></strong><span>first location-optimal bandwidth for tail dependence</span></p>
                     <p class="pnote">In the far tails the data simply run out — no bandwidth, however optimal, can recover information the data do not contain.</p>
-                    <p class="pmeta mono">w/ G. Deep <button type="button" class="bib" data-i="1">bibtex</button></p>
-                </li>
-
-                <li class="paper reveal" data-overlay="trends">
-                    <p class="phead mono"><span class="pn">P3</span>J. Behavioral &amp; Experimental Finance 49 · 2026 · <span class="cite">2 citations</span></p>
-                    <h3><a href="https://doi.org/10.1016/j.jbef.2026.101159" target="_blank" rel="noopener">Google Trends–Augmented XGBoost for Market Volatility Prediction: A Machine Learning Early-Warning System</a></h3>
-                    <p class="pstat"><strong>0.796</strong><span>ROC AUC, one-month-ahead VIX ≥ 30 warning</span></p>
-                    <p class="pnote">Collective search anxiety predicts volatility spikes — ranking first against eight classical benchmarks, GARCH included.</p>
-                    <p class="pmeta mono">w/ G. Deep, S.T. Rachev, F.J. Fabozzi <button type="button" class="bib" data-i="2">bibtex</button></p>
+                    <p class="pmeta mono">w/ G. Deep <a href="https://github.com/akashdeepo/LGC_NTS_Pilot" target="_blank" rel="noopener">code</a> <button type="button" class="bib" data-i="1">bibtex</button></p>
                 </li>
 
                 <li class="paper reveal" data-overlay="heavy">
-                    <p class="phead mono"><span class="pn">P4</span>arXiv:2511.16563 · 2025 · under review · <span class="cite">1 citation</span></p>
+                    <p class="phead mono"><span class="pn">P3</span>arXiv:2511.16563 · 2025 · preprint · <span class="cite">2 citations</span></p>
                     <h3><a href="https://arxiv.org/abs/2511.16563" target="_blank" rel="noopener">Probability Weighting Meets Heavy Tails: An Econometric Framework for Behavioral Asset Pricing</a></h3>
-                    <p class="pstat"><strong>88.4%</strong><span>of 86 assets fit better than Gaussian</span></p>
-                    <p class="pnote">Investors distort probabilities and returns have heavy tails — model both at once, or understate 99% Value-at-Risk six-fold.</p>
-                    <p class="pmeta mono">w/ S.T. Rachev, F.J. Fabozzi <button type="button" class="bib" data-i="3">bibtex</button></p>
+                    <p class="pstat"><strong>19.7% → 3.2%</strong><span>average 99% VaR error, Gaussian vs. behavioral Student-t, 86 assets</span></p>
+                    <p class="pnote">Investors distort probabilities and returns have heavy tails. Modelling both at once gives the best fit for 76 of 86 assets, and the Gaussian is best for none.</p>
+                    <p class="pmeta mono">w/ S.T. Rachev, F.J. Fabozzi <a href="https://github.com/akashdeepo/Heavy-Tailed-Distributions-in-Behavioral-Asset-Pricing" target="_blank" rel="noopener">code</a> <button type="button" class="bib" data-i="2">bibtex</button></p>
                 </li>
 
-                <li class="paper reveal" data-overlay="tree">
-                    <p class="phead mono"><span class="pn">P5</span>arXiv:2507.16701 · 2025 · under review · <span class="cite">2 citations</span></p>
-                    <h3><a href="https://arxiv.org/abs/2507.16701" target="_blank" rel="noopener">Binary Tree Option Pricing Under Market Microstructure Effects: A Random Forest Approach</a></h3>
-                    <p class="pstat"><strong>13.79%</strong><span>deviation from Black–Scholes fair value</span></p>
-                    <p class="pnote">Market frictions are large enough to move option prices. A Random Forest inside the binomial tree prices them in — no-arbitrage intact.</p>
-                    <p class="pmeta mono">w/ C. Monico, W.B. Lindquist, S.T. Rachev, F.J. Fabozzi <button type="button" class="bib" data-i="4">bibtex</button></p>
+                <li class="paper reveal" data-overlay="pwf">
+                    <p class="phead mono"><span class="pn">P4</span>Working paper · 2026 · under review</p>
+                    <h3>Probability-Weighting Functions for Normal Tempered-Stable Laws: Orthogonal Channels and Information-Theoretic Indices</h3>
+                    <p class="pstat"><strong>1 · 2 · 3</strong><span>sign changes of w(p) − p for the scale, skew and tail channels</span></p>
+                    <p class="pnote">Derive probability weighting from shifts in tempered-stable return laws and it separates into three orthogonal channels, each with its own signature; on S&amp;P 500 returns the distortions reach about 7 percentage points.</p>
+                    <p class="pmeta mono">w/ B. Divelgama, A.A. Trindade, W.B. Lindquist, S.T. Rachev, F.J. Fabozzi <a href="https://github.com/akashdeepo/NTS_PWF" target="_blank" rel="noopener">code</a> <button type="button" class="bib" data-i="3">bibtex</button></p>
                 </li>
+            </ol>
 
-                <li class="paper reveal" data-overlay="rf">
-                    <p class="phead mono"><span class="pn">P6</span>J. Risk &amp; Financial Management 18(3) · 2025 · <span class="cite">28 citations</span></p>
-                    <h3><a href="https://doi.org/10.3390/jrfm18030142" target="_blank" rel="noopener">Risk-Adjusted Performance of Random Forest Models in High-Frequency Trading</a></h3>
-                    <p class="pstat"><strong>0.961</strong><span>best Rachev ratio across 13 model configurations</span></p>
-                    <p class="pnote">At minute frequency, technical indicators manage risk — not returns. Every model trailed buy-and-hold, and the paper says so.</p>
-                    <p class="pmeta mono">w/ A. Shirvani, C. Monico, S.T. Rachev, F.J. Fabozzi <button type="button" class="bib" data-i="5">bibtex</button></p>
-                </li>
+            <p class="theme label mono">Checking claims out of sample</p>
+            <ol class="papers">
 
-                <li class="paper reveal" data-overlay="mc">
-                    <p class="phead mono"><span class="pn">P7</span>Quantitative Finance &amp; Economics 8(2) · 2024 · <span class="cite">28 citations</span></p>
-                    <h3><a href="https://www.aimspress.com/article/10.3934/QFE.2024011" target="_blank" rel="noopener">Advanced Financial Market Forecasting: Integrating Monte Carlo Simulations with Ensemble Machine Learning Models</a></h3>
-                    <p class="pstat"><strong>+18%</strong><span>risk-adjusted forecast improvement, SPY &amp; majors</span></p>
-                    <p class="pnote">Monte Carlo scenarios and ML ensembles see different halves of the problem — fused, they give the fuller risk–reward picture.</p>
-                    <p class="pmeta mono">solo author <button type="button" class="bib" data-i="6">bibtex</button></p>
+                <li class="paper reveal" data-overlay="memory">
+                    <p class="phead mono"><span class="pn">P5</span>J. Risk &amp; Financial Management 19(12) · 2026</p>
+                    <h3><a href="https://doi.org/10.3390/jrfm19120993" target="_blank" rel="noopener">Does Volatility Persistence Forecast Volatility? Rolling Long Memory, Crisis Windows, and Implied Volatility</a></h3>
+                    <p class="pstat"><strong>0.38 → 0.57</strong><span>rolling long-memory estimate, calm years vs. with 2020 inside the window</span></p>
+                    <p class="pnote">An audit of our own preprint, which it corrects: rolling persistence mostly records crises entering and leaving its window, and once implied volatility is in the model it adds no reliable forecasting power.</p>
+                    <p class="pmeta mono">w/ N. Appiah, S.T. Rachev <a href="https://github.com/akashdeepo/LRD-ML" target="_blank" rel="noopener">code</a> <button type="button" class="bib" data-i="4">bibtex</button></p>
                 </li>
 
                 <li class="paper reveal" data-overlay="wf">
-                    <p class="phead mono"><span class="pn">P8</span>arXiv:2512.12924 · 2025 · preprint · <span class="cite">2 citations</span></p>
-                    <h3><a href="https://arxiv.org/abs/2512.12924" target="_blank" rel="noopener">Interpretable Hypothesis-Driven Trading: A Rigorous Walk-Forward Validation Framework for Market Microstructure Signals</a></h3>
-                    <p class="pstat"><strong>−2.76%</strong><span>maximum drawdown, decade of out-of-sample tests</span></p>
-                    <p class="pnote">Honest enough to publish its own p = 0.34: microstructure signals only wake when volatility does — and that's the finding.</p>
-                    <p class="pmeta mono">w/ G. Deep, W. Lamptey <button type="button" class="bib" data-i="7">bibtex</button></p>
+                    <p class="phead mono"><span class="pn">P6</span>Quantitative Finance &amp; Economics 10(4) · forthcoming · <span class="cite">6 citations</span></p>
+                    <h3><a href="https://arxiv.org/abs/2512.12924" target="_blank" rel="noopener">Interpretable Hypothesis-Driven Trading: A Walk-Forward Validation Framework for Microstructure-Inspired Daily Proxies</a></h3>
+                    <p class="pstat"><strong>−2.66%</strong><span>maximum drawdown over 34 quarterly out-of-sample folds, 2015–2024 (SPY: −23.4%)</span></p>
+                    <p class="pnote">Honest enough to publish its own null: p = 0.52, and the Deflated Sharpe Ratio falls from 0.75 to 0.03 once 100 implicit trials are counted. Walk-forward testing alone does not prove an edge.</p>
+                    <p class="pmeta mono">w/ G. Deep, W. Lamptey <a href="https://github.com/akashdeepo/Interpretable-Hypothesis-Driven-Trading" target="_blank" rel="noopener">code</a> <button type="button" class="bib" data-i="5">bibtex</button></p>
+                </li>
+
+                <li class="paper reveal" data-overlay="rf">
+                    <p class="phead mono"><span class="pn">P7</span>J. Risk &amp; Financial Management 18(3) · 2025 · <span class="cite">41 citations</span></p>
+                    <h3><a href="https://doi.org/10.3390/jrfm18030142" target="_blank" rel="noopener">Risk-Adjusted Performance of Random Forest Models in High-Frequency Trading</a></h3>
+                    <p class="pstat"><strong>0.961</strong><span>best Rachev ratio across 13 model configurations</span></p>
+                    <p class="pnote">At minute frequency, technical indicators manage risk — not returns. Every model trailed buy-and-hold, and the paper says so.</p>
+                    <p class="pmeta mono">w/ A. Shirvani, C. Monico, S.T. Rachev, F.J. Fabozzi <button type="button" class="bib" data-i="6">bibtex</button></p>
+                </li>
+
+                <li class="paper reveal" data-overlay="trends">
+                    <p class="phead mono"><span class="pn">P8</span>J. Behavioral &amp; Experimental Finance 49 · 2026 · <span class="cite">2 citations</span></p>
+                    <h3><a href="https://doi.org/10.1016/j.jbef.2026.101159" target="_blank" rel="noopener">Google Trends–Augmented XGBoost for Market Volatility Prediction: A Machine Learning Early-Warning System</a></h3>
+                    <p class="pstat"><strong>0.796</strong><span>ROC AUC, one-month-ahead VIX ≥ 30 warning</span></p>
+                    <p class="pnote">Collective search anxiety predicts volatility spikes — ranking first against eight classical benchmarks, GARCH included.</p>
+                    <p class="pmeta mono">w/ G. Deep, S.T. Rachev, F.J. Fabozzi <button type="button" class="bib" data-i="7">bibtex</button></p>
                 </li>
             </ol>
+
+            <p class="theme label mono">Markets, prices and capital</p>
+            <ol class="papers">
+
+                <li class="paper reveal" data-overlay="impact">
+                    <p class="phead mono"><span class="pn">P9</span>arXiv:2612.01403 · 2026 · preprint</p>
+                    <h3><a href="https://arxiv.org/abs/2612.01403" target="_blank" rel="noopener">The Critical Transaction Cost in Market Impact Games: A Proof for Convex Decay Kernels, and Counterexamples</a></h3>
+                    <p class="pstat"><strong>θ* = G(0)/4</strong><span>the transaction cost at which equilibrium zig-zags vanish</span></p>
+                    <p class="pnote">When two traders sell into the same market and impact decays convexly, their equilibrium trades stop zig-zagging exactly once the cost reaches a quarter of the instant impact. This settles conjectures of Schied–Zhang and Luo–Schied for such kernels, with exact counterexamples beyond them; parts are formalised in Lean 4.</p>
+                    <p class="pmeta mono">w/ S.T. Rachev <a href="https://github.com/akashdeepo/market-impact-critical-cost" target="_blank" rel="noopener">code + Lean proofs</a> <button type="button" class="bib" data-i="8">bibtex</button></p>
+                </li>
+
+                <li class="paper reveal" data-overlay="money">
+                    <p class="phead mono"><span class="pn">P10</span>Working paper · 2026</p>
+                    <h3>The Memory of Money: Track-Record Windows and Whether Crowding Cycles</h3>
+                    <p class="pstat"><strong>0.18</strong><span>managed-futures loop gain, an order of magnitude below the cycling threshold</span></p>
+                    <p class="pnote">Whether performance-chasing capital booms and busts depends on the shape of its memory, not its length: recency-weighted memory never cycles, trailing windows can — and managed futures sit far below the threshold.</p>
+                    <p class="pmeta mono">sole author <a href="https://doi.org/10.5281/zenodo.22077602" target="_blank" rel="noopener">replication package</a> <button type="button" class="bib" data-i="9">bibtex</button></p>
+                </li>
+
+                <li class="paper reveal" data-overlay="tree">
+                    <p class="phead mono"><span class="pn">P11</span>arXiv:2507.16701 · 2025 · preprint · <span class="cite">2 citations</span></p>
+                    <h3><a href="https://arxiv.org/abs/2507.16701" target="_blank" rel="noopener">Binary Tree Option Pricing Under Market Microstructure Effects: A Random Forest Approach</a></h3>
+                    <p class="pstat"><strong>13.79%</strong><span>deviation from Black–Scholes fair value</span></p>
+                    <p class="pnote">Market frictions are large enough to move option prices. A Random Forest inside the binomial tree prices them in — no-arbitrage intact.</p>
+                    <p class="pmeta mono">w/ C. Monico, W.B. Lindquist, S.T. Rachev, F.J. Fabozzi <button type="button" class="bib" data-i="10">bibtex</button></p>
+                </li>
+
+                <li class="paper reveal" data-overlay="mc">
+                    <p class="phead mono"><span class="pn">P12</span>Quantitative Finance &amp; Economics 8(2) · 2024 · <span class="cite">35 citations</span></p>
+                    <h3><a href="https://doi.org/10.3934/qfe.2024011" target="_blank" rel="noopener">Advanced Financial Market Forecasting: Integrating Monte Carlo Simulations with Ensemble Machine Learning Models</a></h3>
+                    <p class="pstat"><strong>+18%</strong><span>risk-adjusted forecast improvement, SPY &amp; majors</span></p>
+                    <p class="pnote">Monte Carlo scenarios and ML ensembles see different halves of the problem — fused, they give the fuller risk–reward picture.</p>
+                    <p class="pmeta mono">sole author <a href="https://github.com/akashdeepo/ML-Finance-Monte-Carlo-RRR" target="_blank" rel="noopener">code</a> <button type="button" class="bib" data-i="11">bibtex</button></p>
+                </li>
+            </ol>
+
+            <div class="books reveal">
+                <p class="label mono">Books in preparation</p>
+                <article class="book">
+                    <p class="phead mono">Cambridge Scholars Publishing · under contract · proposal accepted July 2026</p>
+                    <h3>Saddlepoint Methods in Quantitative Finance: Fast, Accurate Asymptotics for Pricing, Risk, and Inference</h3>
+                    <p class="pmeta mono">w/ A. Jaffri, A. Jha, W.B. Lindquist, S.T. Rachev, G. Deep</p>
+                </article>
+                <article class="book">
+                    <p class="phead mono">Full draft · 325 pp. · October 2026</p>
+                    <h3>Machine Learning in Quantitative Finance</h3>
+                    <p class="bnote">Planned as the text for a Texas Tech graduate course in Spring 2027. Every method is checked against a synthetic market with known ground truth.</p>
+                    <p class="pmeta mono">w/ G. Deep, F.J. Fabozzi, R. Wang, H. Mei, S.T. Rachev</p>
+                </article>
+                <article class="book">
+                    <p class="phead mono">Full draft · about 750 pp. · November 2026</p>
+                    <h3>Rational Finance <span class="wt">(working title)</span></h3>
+                    <p class="bnote">A two-volume graduate textbook on asset pricing, derivatives and stochastic calculus, developed from S.T. Rachev's graduate course. Every number in the text is recomputed by a checking script.</p>
+                    <p class="pmeta mono">w/ G. Deep, F.J. Fabozzi, R. Wang, H. Mei, S.T. Rachev</p>
+                </article>
+            </div>
 
             <div class="earlier reveal">
                 <p class="label mono">Earlier</p>
                 <ul class="mono">
-                    <li>Reinforcement Learning in Financial Markets · IJCST 14(3) · 2023</li>
-                    <li>A Multifactor Analysis Model for Stock Market Prediction · IJCST 14(1) · 2023 · <span class="cite">8 citations</span></li>
-                    <li>Ultrarelativistic limits of the Fermi gas · w/ L. Grave de Peralta · 2022</li>
-                    <li>Relativistic Quantum Mechanics for Undergrads · Bull. Am. Phys. Soc. 66 · 2021</li>
+                    <li>Reinforcement Learning in Financial Markets: A Study on Dynamic Model Weight Assignment · IJCST 14(3) · 2023 · <a href="https://github.com/akashdeepo/Dynamic-Model-Weight-Assignment-for-Financial-Markets" target="_blank" rel="noopener">code</a></li>
+                    <li>A Multifactor Analysis Model for Stock Market Prediction · IJCST 14(1) · 2023 · <span class="cite">8 citations</span> · <a href="https://github.com/akashdeepo/TFMS-Multifactor-Analysis" target="_blank" rel="noopener">code</a></li>
+                    <li><a href="https://doi.org/10.2139/ssrn.4057250" target="_blank" rel="noopener">Extending the theory of a non-relativistic Fermi gas up to the ultrarelativistic limit</a> · w/ L. Grave de Peralta · preprint · 2022</li>
+                    <li>Relativistic Quantum Mechanics for Undergrads · w/ L. Grave de Peralta · Bull. Am. Phys. Soc. 66 · 2021</li>
                 </ul>
-                <p class="metrics mono">12 publications · 71 citations · h-index 3 · i10-index 2 · Google Scholar, September 2026
+                <p class="metrics mono"><a href="https://scholar.google.com/citations?user=syi9vkcAAAAJ&amp;hl=en" target="_blank" rel="noopener">96 citations · h-index 4 · i10-index 2</a> Google Scholar, December 2026
                     <button type="button" class="bib" id="bibtexAll">copy all bibtex</button></p>
             </div>
         </div>
@@ -218,12 +286,12 @@
             <h2><span class="num mono">03</span>Experience</h2>
 
             <article class="entry reveal">
-                <p class="phead mono">2024 — present · Lubbock, TX</p>
-                <h3>PhD Researcher, Mathematical Finance</h3>
-                <p class="org">Texas Tech University · advised by S.T. Rachev</p>
-                <p>Statistical models for asset pricing and market microstructure; option pricing with
-                   Rachev and Fabozzi; machine learning and stochastic processes applied to
-                   high-frequency trading.</p>
+                <p class="phead mono">2024 — present · Lubbock, TX / remote</p>
+                <h3>Graduate Research, Mathematical Finance and Statistics</h3>
+                <p class="org">Texas Tech University · advised by S.T. Rachev, with F.J. Fabozzi (Johns Hopkins)</p>
+                <p>Amortized inference where the bootstrap is inconsistent; heavy-tailed and tempered-stable
+                   models of returns and probability weighting; out-of-sample checks of published claims,
+                   our own included.</p>
             </article>
 
             <article class="entry reveal">
@@ -235,17 +303,32 @@
             </article>
 
             <article class="entry reveal">
-                <p class="phead mono">2024 — present</p>
-                <h3>Teaching Assistant</h3>
+                <p class="phead mono">2024 — 2026</p>
+                <h3>Teaching Assistant, Mathematics &amp; Statistics</h3>
                 <p class="org">Texas Tech University</p>
-                <p>Mathematics tutoring across calculus, statistics, and linear algebra.</p>
+                <p>Tutored undergraduates in statistics, applied and business mathematics, Calculus I–III and
+                   differential equations.</p>
             </article>
 
             <div class="toolkit reveal">
                 <p class="label mono">Toolkit</p>
-                <p class="mono">Python · R · MATLAB · C++ &nbsp;/&nbsp; PyTorch · XGBoost · scikit-learn · Hugging Face &nbsp;/&nbsp;
-                   QuantLib · backtrader · Bloomberg API &nbsp;/&nbsp; stochastic calculus · Monte Carlo · time series · factor models
-                   &nbsp;/&nbsp; React · FastAPI · Docker · AWS</p>
+                <p class="mono">Python (packaging, tests, CI) · R · MATLAB · C++ · SQL &nbsp;/&nbsp; PyTorch · Hugging Face ·
+                   scikit-learn · XGBoost · LightGBM &nbsp;/&nbsp; simulation-based inference · calibration ·
+                   walk-forward, leakage-safe evaluation &nbsp;/&nbsp; Lean 4 with Mathlib &nbsp;/&nbsp;
+                   stochastic calculus · heavy-tailed distributions · time series · Monte Carlo &nbsp;/&nbsp;
+                   React · FastAPI · Docker · AWS</p>
+            </div>
+
+            <div class="toolkit reveal">
+                <p class="label mono">Open source</p>
+                <ul class="code mono">
+                    <li><a href="https://pypi.org/project/stochastic-engine/" target="_blank" rel="noopener">stochastic-engine</a> — a Python package on PyPI for stochastic-process simulation, option pricing and risk metrics</li>
+                    <li><a href="https://github.com/akashdeepo/Bootstrap_Backprop" target="_blank" rel="noopener">Bootstrap_Backprop</a> — root networks for amortized inference, with pretrained models, tests and CI</li>
+                    <li><a href="https://github.com/akashdeepo/market-impact-critical-cost" target="_blank" rel="noopener">market-impact-critical-cost</a> — verification code and Lean 4 proofs</li>
+                    <li><a href="https://github.com/akashdeepo/aurora-replication" target="_blank" rel="noopener">aurora-replication</a> — a calibration test of a time-series foundation model on returns</li>
+                    <li><a href="https://github.com/akashdeepo/Memory_of_Money" target="_blank" rel="noopener">Memory_of_Money</a> — replication package, archived on Zenodo</li>
+                    <li><a href="https://github.com/akashdeepo/LRD-ML" target="_blank" rel="noopener">LRD-ML</a> — volatility-persistence panel pipeline</li>
+                </ul>
             </div>
         </div>
     </section>
@@ -255,12 +338,13 @@
         <div class="sec-inner">
             <h2><span class="num mono">04</span>Record</h2>
             <dl class="ledger">
-                <div class="reveal"><dt>Kaggle Competitions Expert</dt><dd><strong>top 1%</strong> rank 1,237 of 201,885 · 1 gold, 2 bronze</dd></div>
-                <div class="reveal"><dt>Presidential Scholar</dt><dd><strong>full funding</strong> PhD, Texas Tech University</dd></div>
-                <div class="reveal"><dt>Research impact</dt><dd><strong>71 citations</strong> 12 publications · h-index 3 · i10-index 2</dd></div>
+                <div class="reveal"><dt>Research impact</dt><dd><strong>96 citations</strong> 5 journal articles · h-index 4 · i10-index 2</dd></div>
+                <div class="reveal"><dt>Kaggle Competitions Expert</dt><dd><strong>top 0.8%</strong> silver, NeurIPS 2025 Open Polymer · bronze, Jane Street Real-Time Market Data · bronze, NeurIPS 2024 Lux AI</dd></div>
+                <div class="reveal"><dt>Books</dt><dd><strong>3 in preparation</strong> one under contract with Cambridge Scholars Publishing</dd></div>
+                <div class="reveal"><dt>Presidential Scholarship</dt><dd><strong>Texas Tech</strong> BS, Physics, 2018–2022</dd></div>
                 <div class="reveal"><dt>DeepAI Finance</dt><dd><strong>co-founder</strong> AI trading systems in real markets</dd></div>
             </dl>
-            <p class="sec-note mono">Verified against Google Scholar and Kaggle, September 2026.</p>
+            <p class="sec-note mono">Citations from Google Scholar, December 2026.</p>
         </div>
     </section>
 
@@ -268,17 +352,18 @@
     <section class="sec" id="contact">
         <div class="sec-inner">
             <h2><span class="num mono">05</span>Contact</h2>
-            <p class="big reveal">If your work touches quantitative research, machine learning, or the
-               structure of markets, write to me.</p>
+            <p class="big reveal">If your work touches statistical inference, heavy tails, or the structure of
+               markets — in a research group or on a trading desk — write to me.</p>
             <ul class="links mono reveal">
                 <li><a href="mailto:akash404deep@gmail.com">akash404deep@gmail.com</a></li>
-                <li><a href="https://linkedin.com/in/akashdeepo" target="_blank" rel="noopener">linkedin.com/in/akashdeepo</a></li>
+                <li><a href="https://scholar.google.com/citations?user=syi9vkcAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a></li>
                 <li><a href="https://github.com/akashdeepo" target="_blank" rel="noopener">github.com/akashdeepo</a></li>
+                <li><a href="https://linkedin.com/in/akashdeepo" target="_blank" rel="noopener">linkedin.com/in/akashdeepo</a></li>
                 <li><a href="https://www.kaggle.com/akashdeepo" target="_blank" rel="noopener">kaggle.com/akashdeepo</a></li>
                 <li><a href="https://www.deepaifinance.com/" target="_blank" rel="noopener">deepaifinance.com</a></li>
                 <li><a href="https://leetcode.com/u/akashdeepo/" target="_blank" rel="noopener">leetcode.com/u/akashdeepo</a></li>
             </ul>
-            <p class="sig reveal">Akash Deep<br><span class="mono">Lubbock, Texas</span></p>
+            <p class="sig reveal">Akash Deep<br><span class="mono">Ranchi, India</span></p>
         </div>
     </section>
     </main>

@@ -39,6 +39,7 @@
             const st = Math.floor((top(p) - window.innerHeight * 0.35) / tape.pxPerStep) + tape.W0;
             schedule.push({ start: st, name: p.dataset.overlay });
             markers.push({ step: st, label: `P${i + 1}`, paper: true });
+            tape.tags[p.dataset.overlay] = `P${i + 1}`;
         });
         tape.setSchedule(schedule);
         tape.setMarkers(markers);
@@ -173,7 +174,7 @@
         btn.addEventListener('click', () => copy(DOSSIERS[+btn.dataset.i].bibtex, btn));
     });
     document.getElementById('bibtexAll')?.addEventListener('click', (e) => {
-        copy(DOSSIERS.map(d => d.bibtex).join('\n\n'), e.currentTarget, 'copied all 8');
+        copy(DOSSIERS.map(d => d.bibtex).join('\n\n'), e.currentTarget, `copied all ${DOSSIERS.length}`);
     });
 
     /* ── lifecycle ── */
